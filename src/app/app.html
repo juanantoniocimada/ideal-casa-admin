@@ -1,0 +1,67 @@
+<div class="admin-layout">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <a class="brand" routerLink="/dashboard" (click)="closeMenu()">
+      <span class="brand-mark">IC</span>
+      <span>
+        <strong>Ideal Casa</strong>
+        <small>Administración</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Secciones del panel">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+      >
+        <span class="nav-icon">▦</span> Dashboard
+      </a>
+      <a
+        routerLink="/properties"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+      >
+        <span class="nav-icon">⌂</span> Inmuebles
+      </a>
+      <a routerLink="/filters" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">≡</span> Filtros
+      </a>
+      <a
+        routerLink="/home-sections"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+      >
+        <span class="nav-icon">▤</span> Portada
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a [href]="publicFrontendUrl" target="_blank" rel="noopener"
+        >Ver frontal público ↗</a
+      >
+      <small>Entorno local · exploratorio</small>
+    </div>
+  </aside>
+
+  <div class="content-area">
+    <header class="topbar">
+      <button
+        class="menu-button"
+        type="button"
+        (click)="toggleMenu()"
+        aria-label="Abrir menú"
+      >
+        ☰
+      </button>
+      <div class="topbar-title">
+        <span class="eyebrow">IDEAL CASA</span>
+        <strong>Panel de administración</strong>
+      </div>
+      <span class="environment">LOCAL</span>
+    </header>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
