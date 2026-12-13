@@ -6,6 +6,8 @@ import {
 import { Injectable, inject } from '@angular/core';
 import { Observable, switchMap } from 'rxjs';
 import {
+  AgencyProfile,
+  AgencyWrite,
   ApiItem,
   ApiList,
   Category,
@@ -98,6 +100,17 @@ export class AdminApiService {
   ): Observable<HomeSection> {
     return this.http.patch<HomeSection>(
       `${API_BASE}/admin/home-sections/${id}`,
+      body,
+    );
+  }
+
+  getAgency(): Observable<ApiItem<AgencyProfile>> {
+    return this.http.get<ApiItem<AgencyProfile>>(`${API_BASE}/admin/agency`);
+  }
+
+  updateAgency(body: AgencyWrite): Observable<ApiItem<AgencyProfile>> {
+    return this.http.patch<ApiItem<AgencyProfile>>(
+      `${API_BASE}/admin/agency`,
       body,
     );
   }

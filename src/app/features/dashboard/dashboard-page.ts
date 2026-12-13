@@ -77,6 +77,10 @@ import {
           <strong>Secciones de portada</strong>
           <span>Ordenar y publicar los bloques del inicio.</span>
         </a>
+        <a class="quick-link" routerLink="/agency">
+          <strong>Datos de la inmobiliaria</strong>
+          <span>Dirección, teléfono, email y horario visibles en la home.</span>
+        </a>
       </section>
 
       <section class="card" style="margin-top: 1.25rem">

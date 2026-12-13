@@ -52,6 +52,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'agency',
+    loadComponent: () =>
+      import('./features/agency/agency-page').then((m) => m.AgencyPage),
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./features/not-found-page').then((m) => m.NotFoundPage),

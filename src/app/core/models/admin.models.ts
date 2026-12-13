@@ -127,6 +127,30 @@ export interface HomeSectionWrite {
   isPublished: boolean;
 }
 
+export interface AgencyProfile {
+  id: number;
+  name: string;
+  streetAddress: string;
+  postalCode: string;
+  locality: string;
+  province: string;
+  phone: string;
+  email: string;
+  openingHours: string;
+  updatedAt?: string | null;
+}
+
+export interface AgencyWrite {
+  name: string;
+  streetAddress: string;
+  postalCode: string;
+  locality: string;
+  province: string;
+  phone: string;
+  email: string;
+  openingHours: string;
+}
+
 export interface PropertyQuery {
   page?: number;
   pageSize?: number;
