@@ -10,7 +10,11 @@ import {
   AdminApiService,
   describeHttpError,
 } from '../../core/api/admin-api.service';
-import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
+import {
+  FeaturedProperty,
+  HomeSection,
+  HomeSectionWrite,
+} from '../../core/models/admin.models';
 
 @Component({
   standalone: true,
@@ -18,10 +22,9 @@ import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
   template: `
     <header class="page-header">
       <div>
-        <h1>Secciones de portada</h1>
+        <h1>Portada</h1>
         <p>
-          Ordena y publica los bloques del inicio. Los criterios se envían como
-          un objeto y el backend valida los tipos y las claves permitidas.
+          Gestiona los inmuebles destacados y el texto informativo que se muestran en la portada pública.
         </p>
       </div>
     </header>
@@ -36,7 +39,69 @@ import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
     <div class="grid-2">
       <section class="card">
         <div class="card-title">
-          <h2>Secciones</h2>
+          <h2>Inmuebles destacados</h2>
+          <span class="muted small">{{ featuredCount() }} destacados</span>
+        </div>
+        @if (loadingFeatured()) {
+          <div class="loading">Cargando destacados…</div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dest.</th>
+                  <th>Pos.</th>
+                  <th>Ref.</th>
+                  <th>Título</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of featured(); track item.id) {
+                  <tr>
+                    <td>{{ item.isFeatured ? 'Sí' : 'No' }}</td>
+                    <td>{{ item.featuredPosition ?? '—' }}</td>
+                    <td>{{ item.reference || '—' }}</td>
+                    <td class="muted small">{{ item.title }}</td>
+                    <td>
+                      <div class="inline-actions">
+                        <button class="btn secondary small" type="button" (click)="toggleFeatured(item)">
+                          {{ item.isFeatured ? 'Quitar' : 'Destacar' }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <h2>Texto bajo destacados</h2>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="textForm" (ngSubmit)="saveText()" class="stack">
+            <div class="form-field">
+              <label for="featuredText">Texto de portada</label>
+              <textarea id="featuredText" rows="14" formControlName="value"></textarea>
+            </div>
+            <div class="actions">
+              <button class="btn" type="submit" [disabled]="savingText()">
+                {{ savingText() ? 'Guardando…' : 'Guardar texto' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <section class="card">
+        <div class="card-title">
+          <h2>Secciones (legado)</h2>
           <span class="muted small">{{ sections().length }} secciones</span>
         </div>
         @if (loading()) {
@@ -68,18 +133,8 @@ import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
                     </td>
                     <td>
                       <div class="inline-actions">
-                        <button
-                          class="btn secondary small"
-                          type="button"
-                          (click)="edit(section)"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          class="btn secondary small"
-                          type="button"
-                          (click)="togglePublished(section)"
-                        >
+                        <button class="btn secondary small" type="button" (click)="edit(section)">Editar</button>
+                        <button class="btn secondary small" type="button" (click)="togglePublished(section)">
                           {{ section.isPublished ? 'Ocultar' : 'Publicar' }}
                         </button>
                       </div>
@@ -96,13 +151,7 @@ import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
         <div class="card-title">
           <h2>{{ editingId() ? 'Editar sección' : 'Nueva sección' }}</h2>
           @if (editingId()) {
-            <button
-              class="btn ghost small"
-              type="button"
-              (click)="cancelEdit()"
-            >
-              Cancelar edición
-            </button>
+            <button class="btn ghost small" type="button" (click)="cancelEdit()">Cancelar edición</button>
           }
         </div>
         <div class="card-body">
@@ -116,83 +165,37 @@ import { HomeSection, HomeSectionWrite } from '../../core/models/admin.models';
             </div>
             <div class="form-field">
               <label for="sortOrder">Orden</label>
-              <input
-                id="sortOrder"
-                type="number"
-                min="0"
-                formControlName="sortOrder"
-              />
+              <input id="sortOrder" type="number" min="0" formControlName="sortOrder" />
             </div>
             <div class="checkboxes">
-              <label
-                ><input type="checkbox" formControlName="isPublished" />
-                Publicada</label
-              >
+              <label><input type="checkbox" formControlName="isPublished" /> Publicada</label>
             </div>
 
             <div class="split-actions">
               <strong class="small">Criterios</strong>
-              <button
-                class="btn secondary small"
-                type="button"
-                (click)="addCriterion()"
-              >
-                Añadir criterio
-              </button>
+              <button class="btn secondary small" type="button" (click)="addCriterion()">Añadir criterio</button>
             </div>
             @if (criteria.length === 0) {
-              <p class="muted small">
-                Sin criterios. La sección no mostrará inmuebles hasta añadir
-                alguno.
-              </p>
+              <p class="muted small">Sin criterios. La sección no mostrará inmuebles hasta añadir alguno.</p>
             }
-            @for (
-              criterion of criterionControls;
-              track criterion;
-              let index = $index
-            ) {
+            @for (criterion of criterionControls; track criterion; let index = $index) {
               <div class="row-item" [formGroup]="criterion">
                 <div class="form-field">
                   <label>Clave</label>
-                  <input
-                    type="text"
-                    formControlName="key"
-                    placeholder="locality"
-                  />
+                  <input type="text" formControlName="key" placeholder="locality" />
                 </div>
                 <div class="form-field">
                   <label>Valor</label>
-                  <input
-                    type="text"
-                    formControlName="value"
-                    placeholder="Ronda"
-                  />
+                  <input type="text" formControlName="value" placeholder="Ronda" />
                 </div>
-                <button
-                  class="btn danger small"
-                  type="button"
-                  (click)="removeCriterion(index)"
-                >
-                  Quitar
-                </button>
+                <button class="btn danger small" type="button" (click)="removeCriterion(index)">Quitar</button>
               </div>
             }
-            <p class="hint">
-              Claves fijas admitidas: propertyType, operation, locality,
-              minPrice, maxPrice, minBuiltAreaM2, maxBuiltAreaM2, minPlotAreaM2
-              y maxPlotAreaM2; también las claves de filtros dinámicos. Los
-              valores true/false y numéricos se envían con su tipo.
-            </p>
+            <p class="hint">Claves fijas admitidas: propertyType, operation, locality, minPrice, maxPrice, minBuiltAreaM2, maxBuiltAreaM2, minPlotAreaM2 y maxPlotAreaM2; también las claves de filtros dinámicos.</p>
 
             <div class="actions">
               <button class="btn" type="submit" [disabled]="saving()">
-                {{
-                  saving()
-                    ? 'Guardando…'
-                    : editingId()
-                      ? 'Guardar cambios'
-                      : 'Crear sección'
-                }}
+                {{ saving() ? 'Guardando…' : editingId() ? 'Guardar cambios' : 'Crear sección' }}
               </button>
             </div>
           </form>
@@ -206,8 +209,11 @@ export class HomeSectionsPage {
   private readonly fb = inject(FormBuilder);
 
   readonly sections = signal<HomeSection[]>([]);
+  readonly featured = signal<FeaturedProperty[]>([]);
   readonly loading = signal(true);
+  readonly loadingFeatured = signal(true);
   readonly saving = signal(false);
+  readonly savingText = signal(false);
   readonly error = signal('');
   readonly message = signal('');
   readonly editingId = signal<number | null>(null);
@@ -217,6 +223,10 @@ export class HomeSectionsPage {
     sortOrder: [0],
     isPublished: [false],
     criteria: this.fb.array<FormGroup>([]),
+  });
+
+  readonly textForm = this.fb.group({
+    value: [''],
   });
 
   get criteria(): FormArray {
@@ -229,6 +239,67 @@ export class HomeSectionsPage {
 
   constructor() {
     this.load();
+    this.loadFeatured();
+    this.loadText();
+  }
+
+  featuredCount() {
+    return this.featured().filter((item) => Boolean(item.isFeatured)).length;
+  }
+
+  loadText(): void {
+    this.api.getHomeFeaturedText().subscribe({
+      next: ({ data }) => this.textForm.controls.value.setValue(data.value ?? ''),
+      error: (error: unknown) => this.error.set(describeHttpError(error)),
+    });
+  }
+
+  saveText(): void {
+    this.savingText.set(true);
+    this.error.set('');
+    this.api.updateHomeFeaturedText(String(this.textForm.controls.value.value ?? '')).subscribe({
+      next: () => {
+        this.savingText.set(false);
+        this.message.set('Texto de portada guardado.');
+      },
+      error: (error: unknown) => {
+        this.savingText.set(false);
+        this.error.set(describeHttpError(error));
+      },
+    });
+  }
+
+  loadFeatured(): void {
+    this.loadingFeatured.set(true);
+    this.api.listFeaturedProperties().subscribe({
+      next: ({ data }) => {
+        this.featured.set(data);
+        this.loadingFeatured.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(describeHttpError(error));
+        this.loadingFeatured.set(false);
+      },
+    });
+  }
+
+  toggleFeatured(item: FeaturedProperty): void {
+    const next = !Boolean(item.isFeatured);
+    const position = next ? this.nextFeaturedPosition() : null;
+    this.api.setPropertyFeatured(item.id, next, position).subscribe({
+      next: () => {
+        this.message.set(next ? 'Inmueble marcado como destacado.' : 'Inmueble quitado de destacados.');
+        this.loadFeatured();
+      },
+      error: (error: unknown) => this.error.set(describeHttpError(error)),
+    });
+  }
+
+  private nextFeaturedPosition(): number {
+    const positions = this.featured()
+      .filter((item) => Boolean(item.isFeatured))
+      .map((item) => Number(item.featuredPosition ?? 0));
+    return (positions.length ? Math.max(...positions) : 0) + 1;
   }
 
   edit(section: HomeSection): void {
@@ -266,9 +337,7 @@ export class HomeSectionsPage {
     };
     this.api.updateHomeSection(section.id, body).subscribe({
       next: () => {
-        this.message.set(
-          section.isPublished ? 'Sección ocultada.' : 'Sección publicada.',
-        );
+        this.message.set(section.isPublished ? 'Sección ocultada.' : 'Sección publicada.');
         this.load();
       },
       error: (error: unknown) => this.error.set(describeHttpError(error)),
@@ -304,9 +373,7 @@ export class HomeSectionsPage {
     request.subscribe({
       next: () => {
         this.saving.set(false);
-        this.message.set(
-          this.editingId() ? 'Sección actualizada.' : 'Sección creada.',
-        );
+        this.message.set(this.editingId() ? 'Sección actualizada.' : 'Sección creada.');
         this.cancelEdit();
         this.load();
       },
@@ -320,9 +387,7 @@ export class HomeSectionsPage {
   criteriaLabel(section: HomeSection): string {
     const entries = Object.entries(section.criteria ?? {});
     if (!entries.length) return 'Sin criterios';
-    return entries
-      .map(([key, value]) => `${key}: ${String(value)}`)
-      .join(' · ');
+    return entries.map(([key, value]) => `${key}: ${String(value)}`).join(' · ');
   }
 
   private load(): void {

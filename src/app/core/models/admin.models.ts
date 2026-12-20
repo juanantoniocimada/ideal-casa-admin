@@ -57,10 +57,25 @@ export interface Property {
   plotAreaM2: number | null;
   shortDescriptionOriginal: string | null;
   descriptionOriginal: string | null;
+  isFeatured?: boolean;
+  featuredPosition?: number | null;
   coverImage?: PropertyImage | null;
   categories?: Array<{ id: number; name: string; slug: string }>;
   features?: PropertyFeature[];
   images?: PropertyImage[];
+}
+
+export interface FeaturedProperty {
+  id: number;
+  reference: string | null;
+  title: string;
+  isFeatured: boolean | number;
+  featuredPosition: number | null;
+}
+
+export interface HomeFeaturedText {
+  key: string;
+  value: string;
 }
 
 export interface PropertyFeatureInput {

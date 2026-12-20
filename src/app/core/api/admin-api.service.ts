@@ -11,8 +11,10 @@ import {
   ApiItem,
   ApiList,
   Category,
+  FeaturedProperty,
   FilterDefinition,
   FilterWrite,
+  HomeFeaturedText,
   HomeSection,
   HomeSectionWrite,
   Property,
@@ -106,6 +108,22 @@ export class AdminApiService {
 
   getAgency(): Observable<ApiItem<AgencyProfile>> {
     return this.http.get<ApiItem<AgencyProfile>>(`${API_BASE}/admin/agency`);
+  }
+
+  getHomeFeaturedText(): Observable<ApiItem<HomeFeaturedText>> {
+    return this.http.get<ApiItem<HomeFeaturedText>>(`${API_BASE}/admin/home-featured-text`);
+  }
+
+  updateHomeFeaturedText(value: string): Observable<ApiItem<HomeFeaturedText>> {
+    return this.http.patch<ApiItem<HomeFeaturedText>>(`${API_BASE}/admin/home-featured-text`, { value });
+  }
+
+  listFeaturedProperties(): Observable<{ data: FeaturedProperty[] }> {
+    return this.http.get<{ data: FeaturedProperty[] }>(`${API_BASE}/admin/featured-properties`);
+  }
+
+  setPropertyFeatured(id: number, isFeatured: boolean, featuredPosition: number | null): Observable<ApiItem<Property>> {
+    return this.http.patch<ApiItem<Property>>(`${API_BASE}/admin/properties/${id}/featured`, { isFeatured, featuredPosition });
   }
 
   updateAgency(body: AgencyWrite): Observable<ApiItem<AgencyProfile>> {
